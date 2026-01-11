@@ -1,0 +1,48 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                     String   @id @default(uuid())
+  email                  String   @unique
+  stripeConnectAccountId String?
+  createdAt              DateTime @default(now())
+  gifts                  Gift[]
+}
+
+model Gift {
+  id           String        @id @default(uuid())
+  creatorId    String
+  creator      User          @relation(fields: [creatorId], references: [id])
+  productUrl   String
+  productTitle String
+  productImage String
+  totalPrice   Float
+  platformFee  Float
+  status       String        @default("draft") // draft, collecting, ready
+  createdAt    DateTime      @default(now())
+  contributors Contributor[]
+}
+
+model Contributor {
+  id         String    @id @default(uuid())
+  giftId     String
+  gift       Gift      @relation(fields: [giftId], references: [id])
+  email      String
+  amountOwed Float
+  paid       Boolean   @default(false)
+  payments   Payment[]
+}
+
+model Payment {
+  id              String      @id @default(uuid())
+  contributorId   String
+  contributor     Contributor @relation(fields: [contributorId], references: [id])
+  stripePaymentId String
+  status          String
+  createdAt       DateTime    @default(now())
+}
